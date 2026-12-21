@@ -237,7 +237,7 @@ addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(cur-1);if(e.key==='Arro
 addEventListener('resize',()=>go(cur,false));
 
 // Shared data: Firebase Realtime Database over REST. votes/<person>/<YYYY-MM-DD> = "r" | "b"
-const FB = 'FIREBASE_URL';
+const FB = 'https://check-lich-ranh-default-rtdb.asia-southeast1.firebasedatabase.app';
 const ready = /^https:\/\/[a-z0-9-]+\.(firebaseio\.com|[a-z0-9-]+\.firebasedatabase\.app)$/.test(FB);
 const pend = {}; let saving = false, ptimer;
 function queueSave(k){ pend[k] = votes[me][k] || null; saveLocal(); clearTimeout(ptimer); ptimer=setTimeout(flush,400); }
