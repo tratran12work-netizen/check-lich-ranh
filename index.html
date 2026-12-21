@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Check lịch rảnh</title>
+<meta name="claude:search" content="Lịch chung để ba người bạn đánh dấu ngày rảnh hoặc bận từ tháng 12/2026 đến tháng 12/2027. Mỗi tháng một màn hình, chạm vào ngày để chọn Rảnh hoặc Bận, chấm màu cho thấy ai rảnh. Ngày cả nhóm cùng rảnh được tô vàng, ngày lễ có ngôi sao và lời giải thích ngắn. Giống một bảng bình chọn lịch hẹn nhóm.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121216);--ink:light-dark(#17171c,#f1f0f4);--mute:light-dark(#6b6a73,#a3a2ab);
+--line:light-dark(#e6e4ea,#2c2c34);--cell:light-dark(#f6f5f8,#1c1c22);
+--gold:light-dark(#ffd84a,#e5b800);--goldink:#2a2100;
+--tra:#e8508a;--trang:#2f7fe0;--linh:#f08a1c;--me:var(--tra)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--me);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:12px 12px 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 2px 10px}
+h1{font-size:30px;line-height:1.05;margin:0;font-weight:800}
+.who{border:2px solid var(--me);background:color-mix(in srgb,var(--me) 14%,transparent);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:600;white-space:nowrap}
+.people{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:0 2px 10px}
+.people span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;background:var(--c)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 8px}
+.nav button{width:48px;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--cell);font-size:22px}
+.nav button:disabled{opacity:.3;cursor:default}
+.nav h2{margin:0;font-size:22px;font-weight:800;text-align:center}
+.months{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.months::-webkit-scrollbar{display:none}
+.month{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;padding:0 1px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wd{text-align:center;font-size:13px;color:var(--mute);font-weight:600;padding:2px 0}
+.wd.we{color:var(--ink)}
+.day{position:relative;min-height:64px;border-radius:12px;border:2px solid transparent;background:var(--cell);padding:4px 3px 6px;display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center}
+.day .n{font-weight:600;font-size:16px;line-height:1.2}
+.day .s{font-size:11px;line-height:1.1;font-weight:600;color:var(--mute);overflow:hidden;max-width:100%}
+.day .st{font-size:11px;line-height:1.1;font-weight:600}
+.day .dots{display:flex;gap:3px;margin-top:auto;min-height:10px}
+.day.empty{background:none;pointer-events:none}
+.day.today .n{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
+.day.r{border-color:var(--me);background:color-mix(in srgb,var(--me) 16%,var(--cell))}
+.day.r .st{color:var(--me)}
+.day.b{background:repeating-linear-gradient(135deg,var(--cell) 0 6px,color-mix(in srgb,var(--mute) 22%,var(--cell)) 6px 12px)}
+.day.b .st{color:var(--mute)}
+.day.all{background:var(--gold);color:var(--goldink);border-color:var(--gold)}
+.day.all .s,.day.all .st{color:var(--goldink)}
+.day.all.r{border-color:var(--me)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:13px;color:var(--mute);margin:10px 2px 0}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.tools button{flex:1 1 200px;min-height:48px;border-radius:14px;border:2px solid var(--me);background:none;font-weight:600;padding:8px 12px}
+.notes{margin:4px 0 0;padding:0;list-style:none}
+.notes li{padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.notes b{white-space:nowrap}
+section{margin-top:26px}
+h3{font-size:20px;margin:0 0 8px;font-weight:800}
+.free{display:flex;flex-wrap:wrap;gap:8px}
+.free button{min-height:44px;border-radius:12px;border:0;background:var(--gold);color:var(--goldink);font-weight:600;padding:8px 12px}
+.muted{color:var(--mute);font-size:14px}
+.banner{border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:14px;background:color-mix(in srgb,var(--linh) 18%,var(--bg))}
+.banner[hidden]{display:none}
+.pick{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:14px;padding:24px;z-index:5;max-width:560px;margin:0 auto}
+.pick[hidden]{display:none}
+.pick h2{font-size:34px;line-height:1.05;margin:0 0 6px;font-weight:800}
+.pick p{margin:0 0 10px;color:var(--mute)}
+.pick button{min-height:72px;border-radius:20px;border:0;background:var(--c);color:#fff;font-size:24px;font-weight:800}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}.months{scroll-behavior:auto}}
+@media(min-width:480px){.day{min-height:76px}.day .s,.day .st{font-size:12px}}
+</style>
+</head>
+<body>
+<div class="pick" id="pick" hidden>
+  <h2>Bạn là ai?</h2>
+  <p>Chọn tên của bạn. Máy này sẽ nhớ, lần sau không phải chọn lại.</p>
+  <button style="--c:var(--tra)" data-p="tra">Trà</button>
+  <button style="--c:var(--trang)" data-p="trang">Trang</button>
+  <button style="--c:var(--linh)" data-p="linh">Linh</button>
+</div>
+
+<div class="wrap">
+  <header>
+    <h1>Check lịch rảnh</h1>
+    <button class="who" id="who" title="Đổi người">Bạn: …</button>
+  </header>
+  <div class="people">
+    <span><i class="dot" style="--c:var(--tra)"></i>Trà</span>
+    <span><i class="dot" style="--c:var(--trang)"></i>Trang</span>
+    <span><i class="dot" style="--c:var(--linh)"></i>Linh</span>
+    <span>· chấm màu = người đó rảnh</span>
+  </div>
+  <p class="banner" id="banner" hidden></p>
+
+  <div class="nav">
+    <button id="prev" aria-label="Tháng trước">‹</button>
+    <h2 id="mtitle">Tháng 12 · 2026</h2>
+    <button id="next" aria-label="Tháng sau">›</button>
+  </div>
+  <div class="months" id="months"></div>
+
+  <div class="legend">
+    <span><i style="background:color-mix(in srgb,var(--me) 30%,var(--cell));border:2px solid var(--me)"></i>Bạn rảnh</span>
+    <span><i style="background:repeating-linear-gradient(135deg,var(--cell) 0 3px,color-mix(in srgb,var(--mute) 40%,var(--cell)) 3px 6px)"></i>Bạn bận</span>
+    <span><i style="background:var(--gold)"></i>Cả 3 cùng rảnh</span>
+  </div>
+  <p class="muted">Chạm 1 lần: Rảnh. Chạm lần nữa: Bận. Chạm lần nữa: xoá. Tự lưu.</p>
+
+  <div class="tools">
+    <button id="weekends">Rảnh hết T7, CN tháng này</button>
+  </div>
+
+  <section>
+    <h3 id="ntitle">Ngày đặc biệt tháng này</h3>
+    <ul class="notes" id="notes"></ul>
+  </section>
+
+  <section>
+    <h3>Ngày cả 3 cùng rảnh</h3>
+    <div class="free" id="free"></div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const P = {tra:'Trà', trang:'Trang', linh:'Linh'};
+const IDS = Object.keys(P);
+// Special days. Lunar dates converted by calendar computation.
+const SPECIAL = {
+ '2026-12-24':['Đêm Noel','Đêm Giáng sinh, phố xá trang trí, rất đông vui.'],
+ '2026-12-25':['Noel','Lễ Giáng sinh.'],
+ '2026-12-31':['Giao thừa','Đêm cuối năm dương lịch, có đếm ngược và pháo hoa.'],
+ '2027-01-01':['Tết Tây','Tết Dương lịch, được nghỉ 1 ngày.'],
+ '2027-01-30':['Ông Táo','23 tháng Chạp âm lịch: cúng tiễn ông Công ông Táo về trời.'],
+ '2027-02-05':['30 Tết','Giao thừa Tết âm lịch, cả nhà sum họp.'],
+ '2027-02-06':['Mùng 1','Mùng 1 Tết Nguyên Đán, năm Đinh Mùi.'],
+ '2027-02-07':['Mùng 2','Mùng 2 Tết, đi chúc Tết họ hàng, bạn bè.'],
+ '2027-02-08':['Mùng 3','Mùng 3 Tết, ngày cuối của ba ngày Tết chính.'],
+ '2027-02-14':['Valentine','Lễ Tình nhân.'],
+ '2027-02-20':['Rằm Giêng','Rằm tháng Giêng (Tết Nguyên Tiêu), rằm đầu tiên của năm.'],
+ '2027-03-08':['8/3','Ngày Quốc tế Phụ nữ.'],
+ '2027-04-16':['Giỗ Tổ','Giỗ Tổ Hùng Vương (10/3 âm lịch), được nghỉ.'],
+ '2027-04-30':['30/4','Ngày Giải phóng miền Nam, được nghỉ.'],
+ '2027-05-01':['1/5','Ngày Quốc tế Lao động, được nghỉ.'],
+ '2027-05-20':['Phật Đản','Lễ Phật Đản (rằm tháng 4 âm lịch).'],
+ '2027-06-01':['1/6','Ngày Quốc tế Thiếu nhi.'],
+ '2027-06-09':['Đoan Ngọ','Tết Đoan Ngọ (5/5 âm lịch), ăn cơm rượu, hoa quả.'],
+ '2027-08-16':['Vu Lan','Lễ Vu Lan (rằm tháng 7 âm lịch), ngày báo hiếu cha mẹ.'],
+ '2027-09-02':['Quốc khánh','Quốc khánh, được nghỉ (thường 2 ngày).'],
+ '2027-09-15':['Trung thu','Tết Trung thu (rằm tháng 8 âm lịch), rước đèn, ăn bánh.'],
+ '2027-10-20':['20/10','Ngày Phụ nữ Việt Nam.'],
+ '2027-10-31':['Halloween','Lễ hội hoá trang Halloween.'],
+ '2027-11-20':['20/11','Ngày Nhà giáo Việt Nam.'],
+ '2027-12-24':['Đêm Noel','Đêm Giáng sinh, phố xá trang trí, rất đông vui.'],
+ '2027-12-25':['Noel','Lễ Giáng sinh.'],
+ '2027-12-31':['Giao thừa','Đêm cuối năm dương lịch, có đếm ngược và pháo hoa.']
+};
+const WD = ['T2','T3','T4','T5','T6','T7','CN'];
+const MONTHS = [];
+for (let i=0;i<13;i++){ const y=2026+Math.floor((11+i)/12), m=(11+i)%12+1; MONTHS.push({y,m,key:y+'-'+String(m).padStart(2,'0')}); }
+const pad = n=>String(n).padStart(2,'0');
+const now = new Date();
+const TODAY = now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());
+const esc = s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id=>document.getElementById(id);
+
+// state: votes[person][date] = 'r' | 'b'
+const votes = {tra:{},trang:{},linh:{}};
+let me = null, db = null, cur = 0;
+try{ me = localStorage.getItem('vote-me'); }catch(e){}
+if (!P[me]) me = null;
+
+function setMe(p){
+  me = p; try{localStorage.setItem('vote-me',p);}catch(e){}
+  document.documentElement.style.setProperty('--me','var(--'+p+')');
+  $('who').textContent = 'Bạn: '+P[p];
+  $('pick').hidden = true; paintAll();
+}
+function showPick(){ $('pick').hidden = false; }
+document.querySelectorAll('#pick button').forEach(b=>b.addEventListener('click',()=>setMe(b.dataset.p)));
+$('who').addEventListener('click',showPick);
+
+// build months
+$('months').innerHTML = MONTHS.map(({y,m})=>{
+  const first = (new Date(y,m-1,1).getDay()+6)%7, days = new Date(y,m,0).getDate();
+  let cells = WD.map((w,i)=>`<div class="wd${i>4?' we':''}">${w}</div>`).join('');
+  for (let i=0;i<first;i++) cells += '<div class="day empty"></div>';
+  for (let d=1; d<=days; d++){
+    const k = `${y}-${pad(m)}-${pad(d)}`, sp = SPECIAL[k];
+    cells += `<button class="day${k===TODAY?' today':''}" data-d="${k}" aria-label="${d}/${m}/${y}${sp?', '+sp[0]:''}"><span class="n">${d}</span>${sp?`<span class="s">⭐ ${sp[0]}</span>`:''}<span class="st"></span><span class="dots"></span></button>`;
+  }
+  return `<div class="month"><div class="grid">${cells}</div></div>`;
+}).join('');
+const cellOf = {};
+document.querySelectorAll('.day[data-d]').forEach(c=>cellOf[c.dataset.d]=c);
+
+function paintCell(k){
+  const c = cellOf[k]; if (!c) return;
+  const mine = me ? votes[me][k] : null;
+  const freeP = IDS.filter(p=>votes[p][k]==='r');
+  c.classList.toggle('r', mine==='r');
+  c.classList.toggle('b', mine==='b');
+  c.classList.toggle('all', freeP.length===3);
+  c.querySelector('.st').textContent = mine==='r'?'rảnh':mine==='b'?'bận':'';
+  c.querySelector('.dots').innerHTML = freeP.map(p=>`<i class="dot" style="--c:var(--${p})"></i>`).join('');
+}
+function paintFree(){
+  const list = Object.keys(cellOf).filter(k=>IDS.every(p=>votes[p][k]==='r'));
+  $('free').innerHTML = list.length ? list.map(k=>{const [y,m,d]=k.split('-');const w=WD[(new Date(+y,m-1,+d).getDay()+6)%7];return `<button data-go="${k}">${w} ${+d}/${+m}/${y}</button>`;}).join('')
+    : '<p class="muted">Chưa có ngày nào cả 3 cùng rảnh.</p>';
+}
+function paintAll(){ Object.keys(cellOf).forEach(paintCell); paintFree(); }
+$('free').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const k=b.dataset.go;go(MONTHS.findIndex(x=>k.startsWith(x.key)));});
+
+// month navigation
+const box = $('months');
+function go(i,smooth=true){ i=Math.max(0,Math.min(MONTHS.length-1,i)); box.scrollTo({left:i*box.clientWidth,behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'auto'}); setCur(i); }
+function setCur(i){
+  if (i===cur && $('mtitle').dataset.i==i) return;
+  cur=i; $('mtitle').dataset.i=i;
+  const {y,m,key}=MONTHS[i];
+  $('mtitle').textContent = `Tháng ${m} · ${y}`;
+  $('prev').disabled = i===0; $('next').disabled = i===MONTHS.length-1;
+  $('ntitle').textContent = `Ngày đặc biệt tháng ${m}`;
+  const ks = Object.keys(SPECIAL).filter(k=>k.startsWith(key));
+  $('notes').innerHTML = ks.length ? ks.map(k=>{const d=k.split('-');return `<li><b>⭐ ${+d[2]}/${+d[1]} · ${SPECIAL[k][0]}:</b> ${SPECIAL[k][1]}</li>`;}).join('') : '<li class="muted">Tháng này không có ngày lễ lớn.</li>';
+}
+$('prev').addEventListener('click',()=>go(cur-1));
+$('next').addEventListener('click',()=>go(cur+1));
+let st; box.addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(()=>setCur(Math.round(box.scrollLeft/box.clientWidth)),60);});
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(cur-1);if(e.key==='ArrowRight')go(cur+1);});
+addEventListener('resize',()=>go(cur,false));
+
+// Shared data: Firebase Realtime Database over REST. votes/<person>/<YYYY-MM-DD> = "r" | "b"
+const FB = 'FIREBASE_URL';
+const ready = /^https:\/\/[a-z0-9-]+\.(firebaseio\.com|[a-z0-9-]+\.firebasedatabase\.app)$/.test(FB);
+const pend = {}; let saving = false, ptimer;
+function queueSave(k){ pend[k] = votes[me][k] || null; saveLocal(); clearTimeout(ptimer); ptimer=setTimeout(flush,400); }
+async function flush(){
+  if (saving || !ready) return;
+  const batch = Object.assign({}, pend); if (!Object.keys(batch).length) return;
+  saving = true; const who = me;
+  try{
+    const r = await fetch(`${FB}/votes/${who}.json`, {method:'PATCH', body:JSON.stringify(batch)});
+    if (!r.ok) throw new Error(r.status);
+    for (const k in batch) if (pend[k]===batch[k]) delete pend[k];
+    toast('Đã lưu');
+  }catch(e){ toast('Chưa lưu được, đang thử lại…'); clearTimeout(ptimer); ptimer=setTimeout(flush,3000); }
+  saving = false;
+  if (Object.keys(pend).length){ clearTimeout(ptimer); ptimer=setTimeout(flush,400); }
+}
+function saveLocal(){ try{localStorage.setItem('vote-local',JSON.stringify(votes));}catch(e){} }
+let tt; function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(tt); tt=setTimeout(()=>el.classList.remove('on'),1400); }
+
+function setVote(k,v){
+  if (v) votes[me][k]=v; else delete votes[me][k];
+  paintCell(k); queueSave(k);
+}
+box.addEventListener('click',e=>{
+  const c=e.target.closest('.day[data-d]'); if(!c) return;
+  if(!me){showPick();return;}
+  const k=c.dataset.d, v=votes[me][k];
+  setVote(k, !v?'r':v==='r'?'b':null); paintFree();
+});
+$('weekends').addEventListener('click',()=>{
+  if(!me){showPick();return;}
+  const {key}=MONTHS[cur]; let n=0;
+  for (const k in cellOf){ if(!k.startsWith(key)) continue; const [y,m,d]=k.split('-'); const w=new Date(+y,m-1,+d).getDay();
+    if((w===0||w===6) && !votes[me][k]){ setVote(k,'r'); n++; } }
+  if(n){ paintFree(); toast(`Đã đánh dấu ${n} ngày`);} else toast('Cuối tuần tháng này đã chọn hết rồi');
+});
+
+// start
+if (me) setMe(me); else showPick();
+const si = MONTHS.findIndex(x=>TODAY.startsWith(x.key));
+requestAnimationFrame(()=>go(si<0?0:si,false));
+try{ const L=JSON.parse(localStorage.getItem('vote-local')||'null'); if(L) for(const p of IDS) for(const k in (L[p]||{})) if(cellOf[k]&&(L[p][k]==='r'||L[p][k]==='b')) votes[p][k]=L[p][k]; }catch(e){}
+paintAll();
+
+function banner(t){ $('banner').textContent=t; $('banner').hidden=!t; }
+const okKey = k => !!cellOf[k];
+function setRemote(p,k,v){ if(!P[p]||!okKey(k)) return; if(v==='r'||v==='b') votes[p][k]=v; else delete votes[p][k]; }
+function setPerson(p,obj){ if(!P[p]) return; votes[p]={}; if(obj&&typeof obj==='object') for(const k in obj) setRemote(p,k,obj[k]); }
+function applyPend(){ if(!me) return; for(const k in pend){ if(pend[k]) votes[me][k]=pend[k]; else delete votes[me][k]; } }
+function apply(type,path,data){
+  const parts = path.split('/').filter(Boolean);
+  if (type==='put'){
+    if (!parts.length){ for(const p of IDS) setPerson(p, data&&data[p]); }
+    else if (parts.length===1) setPerson(parts[0], data);
+    else setRemote(parts[0], parts[1], data);
+  } else if (type==='patch' && data && typeof data==='object'){
+    for (const c in data){ const q=[...parts, ...c.split('/').filter(Boolean)];
+      if (q.length===1) setPerson(q[0], data[c]); else if (q.length===2) setRemote(q[0], q[1], data[c]); }
+  }
+  applyPend(); saveLocal(); paintAll();
+}
+if (!ready){
+  banner('Trang chưa được nối với kho dữ liệu chung. Lựa chọn tạm lưu trên máy này.');
+} else {
+  const timer = setTimeout(()=>banner('Đang tải dữ liệu chung hơi lâu… Bạn vẫn có thể chọn, trang sẽ tự lưu khi có mạng.'),10000);
+  const es = new EventSource(FB+'/votes.json');
+  for (const t of ['put','patch']) es.addEventListener(t, e=>{
+    clearTimeout(timer); banner('');
+    try{ const x=JSON.parse(e.data); apply(t, String(x.path||'/'), x.data); }catch(err){}
+  });
+  es.addEventListener('cancel', ()=>banner('Kho dữ liệu đang từ chối truy cập. Báo Trà kiểm tra lại cài đặt Firebase.'));
+  es.onerror = ()=>{ if (es.readyState===2) banner('Mất kết nối. Tải lại trang để thử lại.'); };
+  addEventListener('online', flush);
+  flush();
+}
+}
+</script>
+</body>
+</html>
